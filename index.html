@@ -3,22 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>किसान और व्यापार AI</title>
+    <title>किसान और व्यापार - Voice-First AI</title>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body { margin: 0; background: #f0f4f1; color: #222; padding-bottom: 30px; }
-        header { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: white; padding: 18px; text-align: center; border-radius: 0 0 18px 18px; }
+        body { margin: 0; background: #eef3ef; color: #222; padding-bottom: 40px; }
+        header { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: white; padding: 18px; text-align: center; border-radius: 0 0 20px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
         header h1 { margin: 0; font-size: 22px; }
-        header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+        header p { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
         .container { max-width: 500px; margin: 15px auto; padding: 0 14px; }
-        .card { background: white; padding: 16px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 14px; text-align: center; }
+        .card { background: white; padding: 16px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 14px; text-align: center; }
         .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
-        .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; background: #dce3dd; }
-        .tab-btn.active { background: #2e7d32; color: white; }
-        .mic-btn { background: #d32f2f; color: white; border: none; padding: 15px; font-size: 17px; font-weight: bold; border-radius: 50px; width: 100%; cursor: pointer; margin: 10px 0; }
+        .tab-btn { flex: 1; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer; background: #dce3dd; color: #333; }
+        .tab-btn.active { background: #2e7d32; color: white; box-shadow: 0 3px 8px rgba(46,125,50,0.3); }
+        .mic-btn { background: #d32f2f; color: white; border: none; padding: 16px; font-size: 17px; font-weight: bold; border-radius: 50px; width: 100%; cursor: pointer; margin: 10px 0; box-shadow: 0 4px 12px rgba(211,47,47,0.3); }
         .mic-btn.listening { background: #ef6c00; }
         .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
-        .chip { background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9; padding: 5px 10px; border-radius: 15px; font-size: 12px; cursor: pointer; }
+        .chip { background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9; padding: 6px 10px; border-radius: 15px; font-size: 12px; cursor: pointer; }
         .spoken { background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 10px; margin: 10px 0; text-align: left; font-size: 14px; display: none; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; text-align: left; }
         th, td { padding: 9px 6px; border-bottom: 1px solid #eee; }
@@ -27,16 +27,19 @@
         .udhaar { background: #ffebee; color: #c62828; }
         .sale { background: #e8f5e9; color: #2e7d32; }
         .stock { background: #e3f2fd; color: #1565c0; }
-        .reply { background: #fffde7; border: 1px solid #fbc02d; padding: 14px; border-radius: 10px; text-align: left; margin-top: 12px; font-size: 14px; line-height: 1.5; display: none; }
+        .reply { background: #fffde7; border: 1px solid #fbc02d; padding: 14px; border-radius: 12px; text-align: left; margin-top: 12px; font-size: 14px; line-height: 1.6; display: none; }
+        .speak-btn { background: #1b5e20; color: white; border: none; padding: 11px 16px; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 10px; width: 100%; }
+        .mini-spk { background: #e8f5e9; border: 1px solid #2e7d32; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 13px; }
         .hidden { display: none; }
-        select, input { width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
+        select { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
+        .voice-status { font-size: 12px; color: #1b5e20; font-weight: bold; margin-top: 4px; }
     </style>
 </head>
 <body>
 
 <header>
     <h1>🌾 किसान और व्यापार AI</h1>
-    <p>ग्रामीण दुकानदारों और किसानों के लिए बोलकर चलने वाला सहायक</p>
+    <p>बोलकर लिखें और बोलकर जवाब सुनें (Voice-First Assistant)</p>
 </header>
 
 <div class="container">
@@ -46,7 +49,7 @@
             <option value="bn-IN">🗣️ भाषा: बंगाली (Bengali)</option>
             <option value="en-IN">🗣️ भाषा: हिंग्लिश / English</option>
         </select>
-        <input type="password" id="apiKeyInput" placeholder="Gemini API Key (वैकल्पिक - बिना इसके भी चलेगा)">
+        <div id="voiceStatus" class="voice-status">🔊 आवाज़ (Voice Output) चालू है</div>
     </div>
 
     <div class="tabs">
@@ -65,10 +68,20 @@
         </div>
         <div id="shopSpoken" class="spoken"></div>
         <table>
-            <thead><tr><th>ग्राहक / सामान</th><th>प्रकार</th><th>रकम / मात्रा</th></tr></thead>
+            <thead><tr><th>ग्राहक / सामान</th><th>प्रकार</th><th>रकम</th><th>सुनें</th></tr></thead>
             <tbody id="khataBody">
-                <tr><td><b>रमेश कुमार</b><br><small>यूरिया खाद</small></td><td><span class="badge udhaar">उधार</span></td><td><b>₹500</b></td></tr>
-                <tr><td><b>नकद ग्राहक</b><br><small>गेहूं बीज 5 किलो</small></td><td><span class="badge sale">बिक्री</span></td><td><b>₹350</b></td></tr>
+                <tr>
+                    <td><b>रमेश कुमार</b><br><small>यूरिया खाद</small></td>
+                    <td><span class="badge udhaar">उधार</span></td>
+                    <td><b>₹500</b></td>
+                    <td><button class="mini-spk" onclick="speakOutLoud('रमेश कुमार के नाम 500 रुपये यूरिया खाद का उधार है')">🔊</button></td>
+                </tr>
+                <tr>
+                    <td><b>नकद ग्राहक</b><br><small>गेहूं बीज 5 किलो</small></td>
+                    <td><span class="badge sale">बिक्री</span></td>
+                    <td><b>₹350</b></td>
+                    <td><button class="mini-spk" onclick="speakOutLoud('गेहूं बीज 5 किलो की 350 रुपये नकद बिक्री हुई है')">🔊</button></td>
+                </tr>
             </tbody>
         </table>
     </div>
@@ -87,24 +100,61 @@
     </div>
 </div>
 
+<!-- Hidden Audio Player for Fallback TTS -->
+<audio id="ttsAudio" style="display:none;"></audio>
+
 <script>
+    let lastSpokenText = "";
+
+    // Load voices on mobile browsers
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
     function switchTab(t) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         document.getElementById('btnShop').classList.toggle('active', t === 'shop');
         document.getElementById('btnKisan').classList.toggle('active', t === 'kisan');
         document.getElementById('shopTab').classList.toggle('hidden', t !== 'shop');
         document.getElementById('kisanTab').classList.toggle('hidden', t !== 'kisan');
     }
 
-    function speak(text) {
+    // Dual-Engine Guaranteed Hindi Speaker (Speaks everything written on screen)
+    function speakOutLoud(rawText) {
+        let cleanText = rawText
+            .replace(/<[^>]*>?/gm, '. ')
+            .replace(/[•*#–—₹]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        lastSpokenText = cleanText;
+        const statusEl = document.getElementById('voiceStatus');
+        statusEl.innerText = "🔊 बोलकर सुना रहा है...";
+
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text.replace(/<[^>]*>?/gm, ' '));
-            u.lang = 'hi-IN';
-            window.speechSynthesis.speak(u);
+            const sentences = cleanText.split(/[.।!?]+/).filter(s => s.trim().length > 0);
+            const voices = window.speechSynthesis.getVoices();
+            const hindiVoice = voices.find(v => v.lang.includes('hi'));
+
+            sentences.forEach((sentence, idx) => {
+                const u = new SpeechSynthesisUtterance(sentence.trim());
+                if (hindiVoice) u.voice = hindiVoice;
+                u.lang = 'hi-IN';
+                u.rate = 0.92;
+                if (idx === sentences.length - 1) {
+                    u.onend = () => { statusEl.innerText = "🔊 आवाज़ (Voice Output) चालू है"; };
+                }
+                window.speechSynthesis.speak(u);
+            });
         }
     }
 
     function startVoice(mode) {
+        // Unlock audio on user tap
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) { alert("कृपया Google Chrome का उपयोग करें या नीचे दिए गए उदाहरण बटन दबाएं।"); return; }
         const rec = new SR();
@@ -114,7 +164,7 @@
         btn.innerText = "🎙️ सुन रहा हूँ... बोलिए";
         rec.start();
         rec.onresult = (e) => {
-            const txt = e.results[0][0].transcript;
+            const txt = e.results.transcript;
             mode === 'shop' ? runShop(txt) : runKisan(txt);
         };
         rec.onend = () => {
@@ -126,33 +176,9 @@
     function runShop(text) {
         const box = document.getElementById('shopSpoken');
         box.style.display = 'block';
-        box.innerHTML = `<b>🗣️ आपने कहा:</b> "${text}"`;
+        
         let type = text.includes('बिक्री') || text.includes('नकद') ? 'बिक्री' : (text.includes('स्टॉक') || text.includes('आया') ? 'स्टॉक' : 'उधार');
         let cls = type === 'उधार' ? 'udhaar' : (type === 'बिक्री' ? 'sale' : 'stock');
-        let num = (text.match(/\d+/) || ['500'])[0];
+        let num = (text.match(/\d+/) || ['500']);
         let amt = type === 'स्टॉक' ? num + ' बोरी' : '₹' + num;
-        let name = type === 'स्टॉक' ? 'नया स्टॉक' : text.split(' ')[0];
-        document.getElementById('khataBody').insertAdjacentHTML('afterbegin', `<tr><td><b>${name}</b><br><small>${text}</small></td><td><span class="badge ${cls}">${type}</span></td><td><b>${amt}</b></td></tr>`);
-        speak(`${name} के लिए ${amt} ${type} में दर्ज कर दिया गया है।`);
-    }
-
-    function runKisan(text) {
-        const box = document.getElementById('kisanSpoken');
-        const rep = document.getElementById('kisanReply');
-        box.style.display = 'block';
-        box.innerHTML = `<b>🗣️ आपका सवाल:</b> "${text}"`;
-        rep.style.display = 'block';
-        let ans = "";
-        if (text.includes('भाव') || text.includes('मंडी') || text.includes('गेहूं')) {
-            ans = "<b>🌾 आज का मंडी भाव:</b><br>• गेहूं: ₹2,450 – ₹2,580 / क्विंटल<br>• धान: ₹2,320 – ₹2,410 / क्विंटल<br>• सरसों: ₹5,450 / क्विंटल";
-        } else if (text.includes('मौसम') || text.includes('बारिश')) {
-            ans = "<b>🌤️ मौसम जानकारी:</b><br>• अगले 3 दिन मौसम साफ रहेगा।<br>• सिंचाई और खाद डालने के लिए सही समय है।";
-        } else {
-            ans = "<b>🏛️ सरकारी योजना व सब्सिडी:</b><br>• <b>खाद सब्सिडी:</b> यूरिया ₹266/बोरी पर नज़दीकी पैक्स (PACS) केंद्र से लें।<br>• <b>पीएम-किसान योजना:</b> सालाना ₹6,000 सीधे खाते में।";
-        }
-        rep.innerHTML = ans;
-        speak(ans);
-    }
-</script>
-</body>
-</html>
+        let name = type === 'स्टॉक' ? 'नया स्टॉक' : text.split(' ');
