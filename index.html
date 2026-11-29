@@ -137,42 +137,180 @@
 </div>
 
 <audio id="cloudSpeaker" preload="none"></audio>
-
 <script>
-    let totalUdhaar = 500;
-    let totalSale = 350;
-    let totalStockBags = 45;
-    let lastSpokenText = "";
+<script>
+  let totalUdhaar = 500;
+  let totalSale = 350;
+  let totalStockBags = 45;
+  let lastSpokenText = "";
 
-    function switchTab(t) {
-        document.getElementById('cloudSpeaker').pause();
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        
-        document.getElementById('btnShop').classList.toggle('active', t === 'shop');
-        document.getElementById('btnKisan').classList.toggle('active', t === 'kisan');
-        document.getElementById('shopTab').classList.toggle('hidden', t !== 'shop');
-        document.getElementById('kisanTab').classList.toggle('hidden', t !== 'kisan');
+  // 1. टैब बदलने का फंक्शन (दुकानदार और किसान)
+  function switchTab(t) {
+    document.getElementById('cloudSpeaker').pause();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    document.getElementById('btnShop').classList.toggle('active', t === 'shop');
+    document.getElementById('btnKisan').classList.toggle('active', t === 'kisan');
+    document.getElementById('shopTab').classList.toggle('hidden', t !== 'shop');
+    document.getElementById('kisanTab').classList.toggle('hidden', t !== 'kisan');
+  }
+
+  // 2. बोलकर सुनाने वाला फंक्शन (Text-to-Speech)
+  function speakGuaranteed(rawText) {
+    let cleanText = rawText
+      .replace(/<[^>]*>?/gm, ' ')
+      .replace(/[*#~-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    lastSpokenText = cleanText;
+    const statusEl = document.getElementById('voiceStatus');
+    statusEl.innerText = "🔊 बोलकर सुना रहा है...";
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const langSelect = document.getElementById('langSelect');
+      utterance.lang = langSelect ? langSelect.value : 'hi-IN';
+      utterance.rate = 0.95;
+
+      utterance.onend = function () {
+        statusEl.innerText = "🎤 आवाज़ इंजन चालू है";
+      };
+      utterance.onerror = function () {
+        statusEl.innerText = "🎤 आवाज़ इंजन चालू है";
+      };
+
+      window.speechSynthesis.speak(utterance);
+    } else {
+      alert("आपका ब्राउज़र वॉयस सपोर्ट नहीं करता: " + cleanText);
+      statusEl.innerText = "🎤 आवाज़ इंजन चालू है";
+    }
+  }
+
+  // 3. माइक से आवाज़ सुनने का फंक्शन (Speech-to-Text)
+  function startVoice(mode) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("आपके ब्राउज़र में माइक (Speech Recognition) सपोर्ट नहीं है। कृपया Google Chrome का उपयोग करें।");
+      return;
     }
 
-    // Guaranteed Dual-Engine Hindi Speaker
-    function speakGuaranteed(rawText) {
-        let cleanText = rawText
-            .replace(/<[^>]*>?/gm, '. ')
-            .replace(/[•*#–—₹]/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
+    const recognition = new SpeechRecognition();
+    const langSelect = document.getElementById('langSelect');
+    recognition.lang = langSelect ? langSelect.value : 'hi-IN';
+    recognition.interimResults = false;
 
-        lastSpokenText = cleanText;
-        const statusEl = document.getElementById('voiceStatus');
-        statusEl.innerText = "🔊 बोलकर सुना रहा है...";
+    const btn = mode === 'shop' ? document.getElementById('shopMic') : document.getElementById('kisanMic');
+    const statusEl = document.getElementById('voiceStatus');
 
-        const chunks = cleanText.match(/.{1,130}(\s|$)/g) || [cleanText];
-        let index = 0;
-        const audioEl = document.getElementById('cloudSpeaker');
+    btn.classList.add('listening');
+    statusEl.innerText = "🎙️ सुन रहा हूँ... कृपया बोलें";
 
-        function playNext() {
-            if (index >= chunks.length) {
-                statusEl.innerText = "🔊 आवाज़ इंजन चालू है";
-                return;
-            }
-            const q = encodeURIComponent(chunks[index].trim());
+    recognition.onresult = function (event) {
+      const transcript = event.results[0][0].transcript;
+      if (mode === 'shop') {
+        runShop(transcript);
+      } else {
+        runKisan(transcript);
+      }
+    };
+
+    recognition.onerror = function (event) {
+      statusEl.innerText = "❌ आवाज़ समझ नहीं आई, फिर से प्रयास करें";
+      btn.classList.remove('listening');
+    };
+
+    recognition.onend = function () {
+      btn.classList.remove('listening');
+      if (statusEl.innerText.includes("सुन रहा हूँ")) {
+        statusEl.innerText = "🎤 आवाज़ इंजन चालू है";
+      }
+    };
+
+    recognition.start();
+  }
+
+  // 4. दुकानदार हिसाब का लॉजिक (उधार, बिक्री और स्टॉक)
+  function runShop(command) {
+    const spokenBox = document.getElementById('shopSpoken');
+    spokenBox.innerText = "आपने कहा: \"" + command + "\"";
+
+    // कमांड में से संख्या (रुपये या बोरी) निकालना
+    const numbers = command.match(/\d+/g);
+    const amount = numbers ? parseInt(numbers[numbers.length - 1]) : 0;
+    const bags = numbers && numbers.length > 1 ? parseInt(numbers[0]) : (amount < 100 ? amount : 1);
+
+    let type = "बिक्री (नकद)";
+    let badgeClass = "sale";
+    let displayAmount = "₹" + amount;
+    let replyMsg = "";
+
+    if (command.includes("उधार") || command.includes("बाकी")) {
+      type = "उधार";
+      badgeClass = "udhaar";
+      totalUdhaar += amount;
+      document.getElementById('udhaarSum').innerText = "₹" + totalUdhaar;
+      replyMsg = amount + " रुपये का उधार खाते में लिख दिया गया है।";
+    } else if (command.includes("स्टॉक") || command.includes("आया") || command.includes("खरीदा")) {
+      type = "स्टॉक आया";
+      badgeClass = "stock-in";
+      totalStockBags += bags;
+      displayAmount = bags + " बोरी";
+      document.getElementById('stockSum').innerText = totalStockBags + " बोरी";
+      replyMsg = bags + " बोरी नया स्टॉक जोड़ दिया गया है।";
+    } else {
+      // सामान्य बिक्री
+      totalSale += amount;
+      if (totalStockBags >= bags && amount !== bags) {
+        totalStockBags -= bags;
+        document.getElementById('stockSum').innerText = totalStockBags + " बोरी";
+      }
+      document.getElementById('saleSum').innerText = "₹" + totalSale;
+      replyMsg = amount + " रुपये की बिक्री दर्ज कर ली गई है।";
+    }
+
+    // ग्राहक या सामान का नाम निकालना
+    let title = command.split(" ")[0] + " " + (command.split(" ")[1] || "");
+    if (command.includes("रमेश")) title = "रमेश कुमार";
+
+    // टेबल में नई लाइन जोड़ना
+    const tbody = document.getElementById('khataBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${title}</b><br><small>${command}</small></td>
+      <td><span class="badge ${badgeClass}">${type}</span></td>
+      <td><b>${displayAmount}</b></td>
+      <td><button class="mini-spk" onclick="speakGuaranteed('${replyMsg}')">🔊</button></td>
+    `;
+    tbody.prepend(tr);
+
+    speakGuaranteed(replyMsg);
+  }
+
+  // 5. किसान सहायता का लॉजिक (सवाल-जवाब)
+  function runKisan(question) {
+    const spokenBox = document.getElementById('kisanSpoken');
+    const replyBox = document.getElementById('kisanReply');
+    spokenBox.innerText = "आपका सवाल: \"" + question + "\"";
+
+    let answer = "";
+
+    if (question.includes("गेहूं") || question.includes("धान") || question.includes("भाव")) {
+      answer = "आज मंडी में गेहूं का भाव 2450 रुपये प्रति क्विंटल और धान का भाव 2280 रुपये प्रति क्विंटल चल रहा है।";
+    } else if (question.includes("खाद") || question.includes("यूरिया") || question.includes("सब्सिडी")) {
+      answer = "सरकारी केंद्रों पर यूरिया खाद 266 रुपये प्रति बोरी की सब्सिडी दर पर उपलब्ध है। अपना आधार कार्ड साथ ले जाएं।";
+    } else if (question.includes("सम्मान निधि") || question.includes("योजना") || question.includes("पीएम")) {
+      answer = "पीएम किसान सम्मान निधि योजना के तहत पात्र किसानों को साल में 6000 रुपये तीन किस्तों में सीधे बैंक खाते में मिलते हैं।";
+    } else if (question.includes("मौसम") || question.includes("बारिश")) {
+      answer = "अगले दो दिनों तक मौसम साफ रहने का अनुमान है। सिंचाई और कटाई के काम के लिए समय अनुकूल है।";
+    } else {
+      answer = "आपके सवाल '" + question + "' की जानकारी दर्ज कर ली गई है। कृषि सलाहकार जल्द ही इस पर सुझाव देंगे।";
+    }
+
+    replyBox.innerText = "🤖 AI सलाह: " + answer;
+    speakGuaranteed(answer);
+  }
+</script>
+</body>
+</html>
